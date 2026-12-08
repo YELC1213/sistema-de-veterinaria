@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Sistema de Gestión Veterinaria</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Enlace a los estilos CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- PANTALLA 0: BIENVENIDA / LANDING PAGE -->
+        <section id="screen-landing" class="screen active">
+            <div class="landing-content">
+                <div class="logo-icon"><i class="fa-solid fa-paw"></i></div>
+                <h1>VetCare Pro</h1>
+                <p>Sistema integral para la administración de pacientes, propietarios y agenda médica veterinaria.</p>
+                <button class="btn-primary" onclick="switchScreen('screen-login')">
+                    Ingresar al Sistema <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- PANTALLA 1: INICIO DE SESIÓN -->
+        <section id="screen-login" class="screen">
+            <div class="card-header">
+                <button class="btn-icon" onclick="switchScreen('screen-landing')"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Iniciar Sesión</h2>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label><i class="fa-solid fa-user"></i> Usuario</label>
+                    <input type="text" id="loginUser" placeholder="Ej. Dr. Roberto" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fa-solid fa-lock"></i> Contraseña</label>
+                    <input type="password" id="loginPass" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-primary">Acceder al Panel</button>
+            </form>
+        </section>
+
+        <!-- PANTALLA 2: MENÚ PRINCIPAL (CITAS DEL DÍA) -->
+        <section id="screen-menu" class="screen">
+            <div class="top-bar">
+                <div>
+                    <h2>Panel Principal</h2>
+                    <p class="subtitle">Bienvenido, <span id="userNameDisplay">Doctor</span></p>
+                </div>
+                <button class="btn-danger-outline" onclick="logout()" title="Cambiar de usuario / Salir">
+                    <i class="fa-solid fa-right-from-bracket"></i> Salir
+                </button>
+            </div>
+
+            <div class="menu-grid">
+                <button class="menu-card" onclick="switchScreen('screen-pet')">
+                    <i class="fa-solid fa-dog"></i>
+                    <span>Registrar Mascota</span>
+                </button>
+                <button class="menu-card" onclick="switchScreen('screen-appointment')">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <span>Programar Cita</span>
+                </button>
+            </div>
+
+            <div class="appointments-section">
+                <div class="section-title">
+                    <h3><i class="fa-solid fa-list-check"></i> Citas Programadas del Día</h3>
+                    <span id="appointmentCount" class="badge">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table id="appointmentsTable">
+                        <thead>
+                            <tr>
+                                <th>Hora</th>
+                                <th>Mascota</th>
+                                <th>Propietario</th>
+                                <th>Servicio</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsList">
+                            <!-- Datos dinámicos -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 3: REGISTRO DE MASCOTA Y PROPIETARIO -->
+        <section id="screen-pet" class="screen">
+            <div class="card-header">
+                <button class="btn-icon" onclick="switchScreen('screen-menu')"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                <h2>Registro de Paciente</h2>
+            </div>
+            
+            <form id="petForm" onsubmit="handleRegisterPet(event)">
+                <fieldset>
+                    <legend><i class="fa-solid fa-user-shield"></i> Datos del Propietario</legend>
+                    <div class="input-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="ownerName" placeholder="Ej. Carlos Mendoza" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Teléfono de Contacto</label>
+                        <input type="tel" id="ownerPhone" placeholder="Ej. 9611234567" required>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend><i class="fa-solid fa-cat"></i> Datos de la Mascota</legend>
+                    <div class="input-group">
+                        <label>Nombre de la Mascota</label>
+                        <input type="text" id="petName" placeholder="Ej. Firulais" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Especie y Raza</label>
+                        <input type="text" id="petBreed" placeholder="Ej. Canino - Labrador" required>
+                    </div>
+                </fieldset>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-secondary" onclick="switchScreen('screen-menu')">Menú</button>
+                    <button type="submit" class="btn-primary">Guardar Registro</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- PANTALLA 4: REGISTRO DE CITA -->
+        <section id="screen-appointment" class="screen">
+            <div class="card-header">
+                <button class="btn-icon" onclick="switchScreen('screen-menu')"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                <h2>Programar Cita</h2>
+            </div>
+
+            <form id="appointmentForm" onsubmit="handleRegisterAppointment(event)">
+                <div class="input-group">
+                    <label>Seleccionar Mascota Registrada</label>
+                    <select id="selectPet" required>
+                        <option value="">-- Seleccione un paciente --</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Fecha</label>
+                        <input type="date" id="apptDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Hora</label>
+                        <input type="time" id="apptTime" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Motivo de Consulta / Servicio</label>
+                    <select id="apptService" required>
+                        <option value="Consulta General">Consulta General</option>
+                        <option value="Vacunación">Vacunación</option>
+                        <option value="Desparasitación">Desparasitación</option>
+                        <option value="Estética / Baño">Estética / Baño</option>
+                        <option value="Cirugía menor">Cirugía menor</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-secondary" onclick="switchScreen('screen-menu')">Menú</button>
+                    <button type="submit" class="btn-primary">Agendar Cita</button>
+                </div>
+            </form>
+        </section>
+
+    </div>
+
+    <!-- Enlace al archivo JavaScript externo -->
+    <script src="script.js"></script>
+</body>
+</html>
